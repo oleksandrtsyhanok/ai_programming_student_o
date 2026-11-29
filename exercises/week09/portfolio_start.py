@@ -2,6 +2,7 @@
 Oefening 3: Portefeuille-optimalisatie ('dichtste bij')
 =========================================================
 """
+
 import numpy as np
 import osqp
 from scipy.sparse import csc_matrix
@@ -25,16 +26,26 @@ class PortfolioOptimizer:
             np.ndarray: de optimale gewichten w.
         """
         # TODO: stel P, q, A, l, u op en los op met OSQP.
+        P = 2 * self.covariance_matrix
+        # print(P)
+        q = np.array([0, 0, 0])
+        A = np.vstack([np.ones(3), np.identity(3)])
+        l = np.array([1, 0, 0, 0])
+        u = np.array([1, 1, 1, 1])
         # P = 2 * cov, q = nul, A = [rij van enen; eenheidsmatrix].
-        raise NotImplementedError
+        prob = osqp.OSQP()
+        prob.setup(csc_matrix(P), q, csc_matrix(A), l, u)
+        result = prob.solve()
+        return result.x
 
 
 if __name__ == "__main__":
     expected_returns = [0.05, 0.08, 0.1]
-    covariance_matrix = np.array([[0.001, 0.0002, 0.0001],
-                                  [0.0002, 0.002, 0.0003],
-                                  [0.0001, 0.0003, 0.001]])
+    covariance_matrix = np.array(
+        [[0.001, 0.0002, 0.0001], [0.0002, 0.002, 0.0003], [0.0001, 0.0003, 0.001]]
+    )
 
     optimizer = PortfolioOptimizer(expected_returns, covariance_matrix)
     optimal_weights = optimizer.fit()
     print("Optimale gewichten:", np.round(optimal_weights, 3))
+    print(optimal_weights * 100)

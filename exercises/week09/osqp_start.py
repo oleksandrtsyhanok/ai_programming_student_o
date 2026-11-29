@@ -2,6 +2,7 @@
 Oefening 1: OSQP Basis
 =======================
 """
+
 import numpy as np
 import osqp
 from scipy.sparse import csc_matrix
@@ -34,7 +35,14 @@ def solve_linear(c, G, h):
     # TODO: bouw P (nul-matrix), A (G + eenheidsmatrix) en de grenzen l, u.
     # Rijen van G: ondergrens -inf, bovengrens h.
     # Rijen van de eenheidsmatrix: ondergrens 0, bovengrens +inf.
-    raise NotImplementedError
+    P = [[0, 0], [0, 0]]
+    q = c
+    A = G
+    l = [NEGATIEF for i in range(len(G))]
+    u = h
+
+    res = solve_qp(P, q, A, l, u)
+    return res
 
 
 class FabriekOptimizer:
@@ -53,8 +61,13 @@ class FabriekOptimizer:
             tuple: het aantal AquaSparkles en BioBursts.
         """
         # TODO: stel P, q, A, l, u op en los op met OSQP.
+        P = np.array([[0, 0], [0, 0]])
+        q = np.array([-5, -8])
+        A = np.array([[2, 1], [1, 3]])
+        l = np.array([NEGATIEF, NEGATIEF])
+        u = np.array([100, 90])
         # q = -profit (maximaliseren is tegengesteld minimaliseren).
-        raise NotImplementedError
+        return solve_qp(P, q, A, l, u)
 
 
 if __name__ == "__main__":
