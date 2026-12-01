@@ -67,13 +67,36 @@ class NIM:
                 best = min(best, new.minimax(depth - 1, True))
             return best
 
+    def expectimax(self, depth, is_maximising):
+        winner = self.check_winner()
+        if winner == "X":
+            return 1
+        if winner == "O":
+            return -1
+
+        if is_maximising:
+            best = float("-inf")
+            for r, v in self.possible_moves():
+                new = self.copy()
+                new.make_move(r, v)
+                best = max(best, new.minimax(depth - 1, False))
+            return best
+        else:
+            vals = []
+            for r, v in self.possible_moves():
+                new = self.copy()
+                new.make_move(r, v)
+                vals.append(new.expectimax(depth - 1, True))
+            check = sum(vals) / len(vals)
+            return check
+
     def find_best_move(self):
         best_move = None
         best = float("inf")
         for r, v in self.possible_moves():
             new = self.copy()
             new.make_move(r, v)
-            val = new.minimax(3, True)
+            val = new.expectimax(3, True)
             if val < best:
                 best = val
                 best_move = (r, v)
